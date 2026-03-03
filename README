@@ -5,3 +5,114 @@ git commit -m "first commit"
 git branch -M main
 git remote add origin https://github.com/ashokdampana/online_chat.git
 git push -u origin main
+
+
+# Online Chat 
+ 
+A simple demo chat application with React frontend and Express/MongoDB backend. 
+ 
+The client expects the backend at /api (you can change via VITE_API_BASE). 
+
+## Project structure 
+ 
+- client/  React app with components and API service 
+- server/  Express server with routes, controllers, and Mongoose models
+
+
+online-chat-app/
+│
+├── client/
+├── server/
+├── .env.example
+└── README.md
+
+
+
+client/
+│
+├── public/
+│
+├── src/
+│   ├── app/
+│   │   └── App.jsx
+│   │
+│   ├── context/
+│   │   ├── AuthContext.jsx
+│   │   └── ChatContext.jsx
+│   │
+│   ├── pages/
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   └── Chat.jsx
+│   │
+│   ├── components/
+│   │   ├── layout/
+│   │   │   └── MainLayout.jsx
+│   │   │
+│   │   ├── chat/
+│   │   │   ├── ChatWindow.jsx
+│   │   │   ├── MessageBubble.jsx
+│   │   │   └── MessageInput.jsx
+│   │   │
+│   │   └── common/
+│   │       ├── Button.jsx
+│   │       └── Loader.jsx
+│   │
+│   ├── services/
+│   │   ├── api.js          # axios instance
+│   │   └── socket.js       # socket connection
+│   │
+│   ├── utils/
+│   │   └── constants.js
+│   │
+│   ├── hooks/
+│   │   └── useAuth.js
+│   │
+│   ├── routes.jsx
+│   └── main.jsx
+│
+└── package.json
+
+
+
+server/
+│
+├── src/
+│   ├── config/
+│   │   ├── db.js
+│   │   └── socket.js
+│   │
+│   ├── modules/
+│   │   ├── auth/
+│   │   │   ├── auth.controller.js
+│   │   │   ├── auth.service.js
+│   │   │   └── auth.routes.js
+│   │   │
+│   │   ├── user/
+│   │   │   ├── user.controller.js
+│   │   │   ├── user.service.js
+│   │   │   └── user.routes.js
+│   │   │
+│   │   └── chat/
+│   │       ├── chat.controller.js
+│   │       ├── chat.service.js
+│   │       └── chat.routes.js
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Message.js
+│   │   └── Conversation.js
+│   │
+│   ├── middlewares/
+│   │   ├── auth.middleware.js
+│   │   └── error.middleware.js
+│   │
+│   ├── utils/
+│   │   └── generateToken.js
+│   │
+│   ├── app.js
+│   └── server.js
+│
+└── package.json
+
+

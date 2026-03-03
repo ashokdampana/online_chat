@@ -1,12 +1,25 @@
 
+import { BrowserRouter, Routes, Route } from "react-router-dom"
+import Home from "./pages/Home/Home"
+import Chat from "./pages/Chat/Chat"
+import Login from "./pages/Login/Login"
+import Register from "./pages/Register/Register"
+import NotFound from "./pages/NotFound"
 
-function App() {
-    return (
-      <div style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>
-        <h1>Client ready</h1>
-        <p>Vite + React (JavaScript) is set up.</p>
-      </div>
-    )
-  }
+function App() { 
+  return (
+    <div className="App">
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </div>
+  )
+}
 
-  export default App;
+export default App
