@@ -1,50 +1,52 @@
-import { createContext, useEffect, useState } from "react";
-import { api } from "../services/api";
-import { useNavigate } from "react-router-dom";
+/* eslint-disable react-refresh/only-export-components */
 
-// eslint-disable-next-line react-refresh/only-export-components
+import { createContext, useState, useContext, useMemo, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import socket from "../services/socketClient";
+
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    const [user, setUser] = useState(() => {
-        JSON.parse(localStorage.getItem('user')) || null
-    });
+  const [user, setUser] = useState(() => {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
 
-    const register = async (userData) => {
-        const res = await api.post('/auth/register', userData);
-        localStorage.setItem('user', JSON.stringify(res.data.user));
-        localStorage.setItem('token', res.data.token);
-        navigate('/');
-    }
+  const [token, setToken] = useState(() => localStorage.getItem("token") || null);
 
-    const login = async (userData) => {
-        const res = await api.post('/auth/login', userData);
-        localStorage.setItem('user', JSON.stringify(res.data.user));
-        localStorage.setItem('token', res.data.token);
-        navigate('/');
-    }
+  const loginUser = useCallback((userData, userToken) => {
+    setUser(userData);
+    setToken(userToken);
+    localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.setItem("token", userToken);
 
-    const logout = () => {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
-        setUser(null);
-        navigate('/login');
-    }
-    const fetchUser = async () => {
-        const res = await api.get('/auth/me');
-        setUser(res.data.user);
-    }
-    useEffect(() => {
-        if ( !user) {
-            fetchUser();
-        }
-    }, [ user]);
+    // Update socket auth and connect
+    socket.auth = { token: userToken };
+    if (!socket.connected) socket.connect();
+  }, []);
 
-    return (
-        <AuthContext.Provider value={{ user, register, login, logout }}>
-            {children}
-        </AuthContext.Provider>
-    );
-}
+  const logoutUser = useCallback(() => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+
+    if (socket.connected) socket.disconnect();
+    navigate("/login");
+  }, [navigate]);
+
+  // Memoized context value
+  const value = useMemo(
+    () => ({ user, token, loginUser, logoutUser }),
+    [user, token, loginUser, logoutUser]
+  );
+  return (
+      <AuthContext.Provider value={value}>
+        {children}
+      </AuthContext.Provider>
+    )
+};
+
+export const useAuthContext = () => useContext(AuthContext);

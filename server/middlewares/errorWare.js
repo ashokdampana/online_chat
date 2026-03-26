@@ -2,13 +2,13 @@
 const errorWare = (err, req, res, next) => {
 
     const message = err.message || 'Internal Server Error';
-    const status = err.status || 500;
+    const statusCode = err.statusCode || 500;
 
-    console.error(`[Error] ${status}: ${message}`);
+    console.error(`[Error] ${statusCode}: ${message}`);
 
-    res.status(status).json({
+    res.status(statusCode).json({
         success: false,
-        status,
+        statusCode,
         message,
     });
 };

@@ -1,15 +1,19 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom"
-import Home from "./pages/Home/Home"
-import Chat from "./pages/Chat/Chat"
-import Login from "./pages/Login/Login"
-import Register from "./pages/Register/Register"
+import { Routes, Route } from "react-router-dom"
+import { lazy } from "react";
+import Navbar from "./components/Navbar"
+import Footer from "./components/Footer"
+import Home from "./pages/Home"
+import Chat from "./pages/Chat"
 import NotFound from "./pages/NotFound"
+
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
 
 function App() { 
   return (
     <div className="App">
-      <BrowserRouter>
+      <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/chat" element={<Chat />} />
@@ -17,7 +21,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
+        <Footer />
     </div>
   )
 }

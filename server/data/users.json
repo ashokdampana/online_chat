@@ -1,0 +1,28 @@
+
+[
+    { 
+        "username": "alice123",
+        "email": "alice@example.com", 
+        "password": "Alice@123"
+    },
+    { 
+        "username": "bob4567",
+        "email": "bob@example.com", 
+        "password": "Bob@4567"
+    },
+    { 
+        "username": "charlie9",
+        "email": "charlie@example.com", 
+        "password": "Charlie9" 
+    },
+    { 
+        "username": "david88",
+        "email": "david@example.com", 
+        "password": "David88" 
+    },
+    { 
+        "username": "eve9999",
+        "email": "eve@example.com", 
+        "password": "Eve9999" 
+    }
+]

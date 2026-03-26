@@ -1,15 +1,13 @@
 ﻿
-// database connector
-const connectDB = require('./configs/db');
-const app = require('./app');
 const http = require('http');
 const config = require('./configs/config');
+const connectDB = require('./configs/db');
+const app = require('./app');
+const initSocket = require('./configs/socketServer')
 
-const intiSocket = require('./configs/socket');
 const PORT = config.PORT;
-
 const server = http.createServer(app);
-intiSocket(server);
+initSocket(server);
 
 async function startServer() {
   await connectDB();
