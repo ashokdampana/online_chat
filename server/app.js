@@ -4,6 +4,7 @@ const helmet = require('helmet')
 const morgan = require('morgan')
 
 const authRoutes = require('./routes/authRoutes.js');
+const chatRoutes = require('./routes/chatRoutes.js');
 
 const AppError = require('./utils/AppError');
 const errorWare = require('./middlewares/errorWare')
@@ -22,6 +23,7 @@ app.get('/api', (req, res) => {
 })
 
 app.use('/api/auth', authRoutes);
+app.use('/api/chat', chatRoutes);
 
 // handle unknown routes (404)
 app.use((req, res, next) => {

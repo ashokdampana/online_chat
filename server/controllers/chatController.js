@@ -1,61 +1,121 @@
-
 const Chat = require("../models/Chat");
 const Message = require("../models/Message");
 const User = require("../models/User");
+const asyncHandler = require("express-async-handler");
+const AppError = require("../utils/AppError");
 
+// Get all users
+const getAllUsers = asyncHandler(async (req, res) => {
+  const users = await User.find({ _id: { $ne: req.user.id } }).select("-password");
+  res.status(200).json({
+    success: true,
+    users,
+  });
+});
 
+// Get or create 1-on-1 chat
+const getOrCreateChat = asyncHandler(async (req, res) => {
+  const { receiverId } = req.body;
+  const userId = req.user.id;
 
+  if (!receiverId) {
+    throw new AppError("Receiver ID is required", 400);
+  }
 
-// const onlineUsers = {}; // Track online users in memory
+  let chat = await Chat.findOne({ users: { $all: [userId, receiverId] } })
+    .populate("users", "-password");
 
-// // User comes online
-// const userOnline = async (socket, userId, io) => {
-//   onlineUsers[userId] = socket.id;
-//   await User.findByIdAndUpdate(userId, { isOnline: true });
-//   io.emit('online_users', Object.keys(onlineUsers));
-// };
+  if (!chat) {
+    chat = await Chat.create({ users: [userId, receiverId] });
+    chat = await chat.populate("users", "-password");
+  }
 
-// // User disconnects
-// const userDisconnect = async (socket, io) => {
-//   const userId = Object.keys(onlineUsers).find(key => onlineUsers[key] === socket.id);
-//   if (userId) {
-//     delete onlineUsers[userId];
-//     await User.findByIdAndUpdate(userId, { isOnline: false, lastSeen: new Date() });
-//     io.emit('online_users', Object.keys(onlineUsers));
-//   }
-// };
+  res.status(200).json({
+    success: true,
+    chat,
+  });
+});
 
-// // Get or create 1-1 chat
-// const getOrCreateChat = async (userId, receiverId) => {
-//   let chat = await Chat.findOne({ users: { $all: [userId, receiverId] } });
-//   if (!chat) {
-//     chat = await Chat.create({ users: [userId, receiverId] });
-//   }
-//   return chat;
-// };
+// Get user's chats
+const getUserChats = asyncHandler(async (req, res) => {
+  const userId = req.user.id;
+  const chats = await Chat.find({ users: userId })
+    .populate("users", "-password")
+    .sort({ updatedAt: -1 });
 
-// // Send message
-// const sendMessage = async ({ chatId, senderId, receiverId, content }, socket, io) => {
-//   const message = await Message.create({ chat: chatId, sender: senderId, content });
+  res.status(200).json({
+    success: true,
+    chats,
+  });
+});
 
-//   // Emit to sender and receiver
-//   if (onlineUsers[receiverId]) io.to(onlineUsers[receiverId]).emit('receive_message', message);
-//   io.to(socket.id).emit('receive_message', message);
-// };
+// Get chat messages
+const getChatMessages = asyncHandler(async (req, res) => {
+  const { chatId } = req.params;
 
-// // Typing indicators
-// const typing = ({ chatId, senderId, receiverId }, io) => {
-//   if (onlineUsers[receiverId]) io.to(onlineUsers[receiverId]).emit('typing', { chatId, senderId });
-// };
-// const stopTyping = ({ chatId, senderId, receiverId }, io) => {
-//   if (onlineUsers[receiverId]) io.to(onlineUsers[receiverId]).emit('stop_typing', { chatId, senderId });
-// };
+  const messages = await Message.find({ chat: chatId })
+    .populate("sender", "username email")
+    .sort({ createdAt: 1 });
 
-// module.exports = {
-//   userOnline,
-//   userDisconnect,
-//   getOrCreateChat,
-//   sendMessage,
-//   typing,
-//   stopTyping,
-// };
+  res.status(200).json({
+    success: true,
+    messages,
+  });
+});
+
+// Socket event handlers
+const onlineUsers = {}; // Track online users in memory
+
+const userOnline = (socket, userId, io) => {
+  onlineUsers[userId] = socket.id;
+  io.emit("online_users", Object.keys(onlineUsers));
+};
+
+const userDisconnect = (socket, io) => {
+  const userId = Object.keys(onlineUsers).find(
+    (key) => onlineUsers[key] === socket.id
+  );
+  if (userId) {
+    delete onlineUsers[userId];
+    io.emit("online_users", Object.keys(onlineUsers));
+  }
+};
+
+const sendMessage = async (
+  { chatId, senderId, content },
+  socket,
+  io
+) => {
+  try {
+    const message = await Message.create({ chat: chatId, sender: senderId, content });
+    const populatedMessage = await message.populate("sender", "username email");
+
+    io.emit("receive_message", populatedMessage);
+  } catch (error) {
+    socket.emit("message_error", { error: error.message });
+  }
+};
+
+const typing = ({ chatId, senderId, receiverId }, io) => {
+  if (onlineUsers[receiverId]) {
+    io.to(onlineUsers[receiverId]).emit("typing", { chatId, senderId });
+  }
+};
+
+const stopTyping = ({ chatId, senderId, receiverId }, io) => {
+  if (onlineUsers[receiverId]) {
+    io.to(onlineUsers[receiverId]).emit("stop_typing", { chatId, senderId });
+  }
+};
+
+module.exports = {
+  getAllUsers,
+  getOrCreateChat,
+  getUserChats,
+  getChatMessages,
+  userOnline,
+  userDisconnect,
+  sendMessage,
+  typing,
+  stopTyping,
+};
